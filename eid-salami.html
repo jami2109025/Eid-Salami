@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Salami Generator 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A017;
+    --gold-light: #F5C842;
+    --gold-dark: #9A7210;
+    --emerald: #0A4A2E;
+    --emerald-mid: #0D6B42;
+    --emerald-light: #1A8F58;
+    --cream: #FDF6E3;
+    --deep: #071A0F;
+    --accent: #C0392B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--emerald);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Star field */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to   { opacity: 0.9; transform: scale(1.2); }
+  }
+
+  /* Lanterns */
+  .lanterns {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 0 40px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .lantern-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: sway 3s ease-in-out infinite alternate;
+  }
+  .lantern-wrap:nth-child(2) { animation-delay: -1s; animation-duration: 3.5s; }
+  .lantern-wrap:nth-child(3) { animation-delay: -2s; animation-duration: 2.8s; }
+  @keyframes sway {
+    from { transform: rotate(-6deg) translateY(0); }
+    to   { transform: rotate(6deg) translateY(6px); }
+  }
+  .lantern-string {
+    width: 2px;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(212,160,23,0.5), rgba(212,160,23,0.2));
+  }
+  .lantern-body {
+    width: 32px;
+    height: 50px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border-radius: 8px 8px 14px 14px;
+    position: relative;
+    box-shadow: 0 0 20px rgba(231,76,60,0.6), 0 0 40px rgba(231,76,60,0.3);
+  }
+  .lantern-body::before, .lantern-body::after {
+    content: '';
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .lantern-body::before { width: 36px; height: 5px; top: -3px; }
+  .lantern-body::after  { width: 36px; height: 5px; bottom: -3px; }
+  .lantern-glow {
+    width: 6px; height: 10px;
+    background: rgba(255,220,100,0.8);
+    border-radius: 50%;
+    margin: 0 auto;
+    position: relative;
+    top: 18px;
+    box-shadow: 0 0 10px 4px rgba(255,220,100,0.5);
+  }
+  .lantern-tassel {
+    width: 2px; height: 18px;
+    background: var(--gold);
+    margin: 0 auto;
+  }
+
+  /* Crescent moon */
+  .moon {
+    position: fixed;
+    top: 20px; right: 40px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .moon svg { filter: drop-shadow(0 0 18px rgba(245,200,66,0.7)); }
+
+  /* Main container */
+  .container {
+    position: relative;
+    z-index: 10;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+    animation: fadeDown 0.8s ease;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .arabic-title {
+    font-family: 'Amiri', serif;
+    font-size: 2.6rem;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px rgba(212,160,23,0.5);
+    line-height: 1.3;
+  }
+  .subtitle {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .tagline {
+    font-family: 'Amiri', serif;
+    color: var(--gold);
+    font-size: 1.1rem;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* Gold divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+  .divider-star { color: var(--gold); font-size: 1rem; }
+
+  /* Card */
+  .card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid rgba(212,160,23,0.3);
+    border-radius: 20px;
+    padding: 36px 32px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-family: 'Amiri', serif;
+    color: var(--gold-light);
+    font-size: 1.3rem;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Form fields */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  input, select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.92rem;
+    transition: all 0.25s;
+    outline: none;
+    width: 100%;
+  }
+  input::placeholder { color: rgba(255,255,255,0.3); }
+  input:focus, select:focus {
+    border-color: var(--gold);
+    background: rgba(212,160,23,0.08);
+    box-shadow: 0 0 0 3px rgba(212,160,23,0.15);
+  }
+  select option { background: var(--emerald); color: white; }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+    border: none;
+    border-radius: 12px;
+    color: var(--deep);
+    font-family: 'Amiri', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 1px;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .btn:hover::before { transform: translateX(100%); }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(212,160,23,0.5);
+  }
+  .btn:active { transform: translateY(0); }
+
+  /* Result */
+  .result {
+    display: none;
+    margin-top: 28px;
+    text-align: center;
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .result.show { display: block; }
+
+  .result-box {
+    background: linear-gradient(135deg, rgba(212,160,23,0.12), rgba(212,160,23,0.04));
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-box::before {
+    content: '★';
+    position: absolute;
+    font-size: 8rem;
+    color: rgba(212,160,23,0.04);
+    top: -10px; right: -10px;
+    pointer-events: none;
+  }
+
+  .congrats {
+    font-family: 'Amiri', serif;
+    color: var(--gold-light);
+    font-size: 1.1rem;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .junior-name {
+    font-family: 'Amiri', serif;
+    font-size: 1.6rem;
+    color: white;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .amount-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 4px;
+  }
+  .amount {
+    font-family: 'Amiri', serif;
+    font-size: 4rem;
+    color: var(--gold-light);
+    text-shadow: 0 0 30px rgba(212,160,23,0.8);
+    line-height: 1;
+    font-weight: 700;
+  }
+  .currency { font-size: 2rem; vertical-align: middle; }
+  .amount-note {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.45);
+    margin-top: 6px;
+  }
+
+  .info-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.65);
+  }
+  .pill span { color: var(--gold); font-weight: 600; }
+
+  .eid-msg {
+    margin-top: 16px;
+    font-family: 'Amiri', serif;
+    color: var(--gold);
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: fall 3s ease-in forwards;
+  }
+  @keyframes fall {
+    0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 30px;
+    color: rgba(255,255,255,0.25);
+    font-size: 0.78rem;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+
+  /* Geometric pattern overlay */
+  .pattern {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.03;
+    background-image:
+      repeating-linear-gradient(60deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%),
+      repeating-linear-gradient(-60deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%);
+    background-size: 60px 60px;
+  }
+
+  @media (max-width: 500px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .arabic-title { font-size: 2rem; }
+    .card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="pattern"></div>
+<div class="stars" id="stars"></div>
+
+<!-- Moon -->
+<div class="moon">
+  <svg width="70" height="70" viewBox="0 0 70 70">
+    <defs>
+      <radialGradient id="moonGrad" cx="40%" cy="40%">
+        <stop offset="0%" stop-color="#F5C842"/>
+        <stop offset="100%" stop-color="#D4A017"/>
+      </radialGradient>
+    </defs>
+    <path d="M50 15 A25 25 0 1 0 50 55 A18 18 0 1 1 50 15Z" fill="url(#moonGrad)"/>
+  </svg>
+</div>
+
+<!-- Lanterns -->
+<div class="lanterns">
+  <div class="lantern-wrap"><div class="lantern-string"></div><div class="lantern-body"><div class="lantern-glow"></div></div><div class="lantern-tassel"></div></div>
+  <div class="lantern-wrap"><div class="lantern-string"></div><div class="lantern-body" style="background:linear-gradient(135deg,#8e44ad,#6c3483)"><div class="lantern-glow"></div></div><div class="lantern-tassel"></div></div>
+  <div class="lantern-wrap"><div class="lantern-string"></div><div class="lantern-body" style="background:linear-gradient(135deg,#e67e22,#ca6f1e)"><div class="lantern-glow"></div></div><div class="lantern-tassel"></div></div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confetti"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="arabic-title">عيد مبارك</div>
+    <div class="subtitle">Eid ul-Fitr Salami Generator</div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-star">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎁 Gimme your নাড়ি নক্ষত্র-</div>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name..." autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="sid" placeholder="e.g. 22-45678-1">
+      </div>
+      <div class="form-group">
+        <label>Level</label>
+        <select id="level">
+          <option value="">Select Level</option>
+          <option value="1">Level 1</option>
+          <option value="2">Level 2</option>
+          <option value="3">Level 3</option>
+          <option value="4">Level 4</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Semester</label>
+        <select id="semester">
+          <option value="">Select Semester</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Faculty / Department</label>
+        <select id="faculty">
+          <option value="">Select Faculty</option>
+          <option value="BiE">Bioinformatics Engineering</option>
+          <option value="FE">Food Engineering</option>
+          <option value="AET">Agricultural Engineering & Technology</option>
+          <option value="AG">Agriculture</option>
+          <option value="DVM">DVM</option>
+          <option value="Fisheries">Fisheries</option>
+          <option value="AE">Agricultural Economics</option>
+          <option value="AH">Animal Husbandry</option>
+          <option value="FSM">Food Safety Management</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn" onclick="generateSalami()">
+      🌙 Get My Eid Salami! ✨
+    </button>
+
+    <div class="result" id="result">
+      <div class="divider" style="margin:20px 0 18px">
+        <div class="divider-line"></div>
+        <div class="divider-star">🌙</div>
+        <div class="divider-line"></div>
+      </div>
+      <div class="result-box">
+        <div class="congrats">মোবারক হো!</div>
+        <div class="junior-name" id="res-name">—</div>
+        <div class="amount-label">Your Eid Salami</div>
+        <div class="amount"><span class="currency">৳</span><span id="res-amount">—</span></div>
+        <div class="amount-note" id="res-note"></div>
+        <div class="info-pills" id="res-pills"></div>
+        <div class="eid-msg"> ঈদ মোবারক ঈদ🌙</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with ❤️ for Eid ul-Fitr &nbsp;|&nbsp;  🌙
+  </div>
+</div>
+
+<script>
+// Generate stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 3 + 1;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    --d:${2+Math.random()*4}s;
+    animation-delay:${Math.random()*4}s;
+  `;
+  starsEl.appendChild(s);
+}
+
+function generateSalami() {
+  const name     = document.getElementById('name').value.trim();
+  const sid      = document.getElementById('sid').value.trim();
+  const level    = document.getElementById('level').value;
+  const semester = document.getElementById('semester').value;
+  const faculty  = document.getElementById('faculty').value;
+
+  if (!name || !sid || !level || !semester || !faculty) {
+    shakeCard();
+    return;
+  }
+
+  // Deterministic but fun salami amount (max 2 BDT)
+  let hash = 0;
+  for (let c of (name + sid + level + semester + faculty)) hash = (hash * 31 + c.charCodeAt(0)) & 0xFFFFFF;
+  
+  // Weighted random from hash: most get 1-2 BDT, some get less :)
+  const vals = [0.50, 0.75, 1.00, 1.00, 1.25, 1.50, 1.50, 1.75, 2.00, 2.00];
+  const amount = vals[Math.abs(hash) % vals.length];
+
+  // Show result
+  document.getElementById('res-name').textContent = name;
+  document.getElementById('res-amount').textContent = amount.toFixed(2);
+
+  const generalNotes = [
+    "Don't spend it all on semai, save some for fuchka! 🍡",
+    "I checked my wallet 3 times before giving this 😅",
+    "Inflation hit me too bro, sorry 😭",
+    "This is the most valuable ৳2 you'll ever receive 👑",
+    "I took loan from bKash to give you this 💸",
+    "Please don't tell others how much you got 🤫",
+    "Spend wisely. Or don't. YOLO. 🎰",
+    "Maximum salami unlocked! You must be lucky 🏆",
+    "I cried a little giving this away 😢💰",
+    "This salami is halal certified 100% ✅🌙",
+    "Buy yourself something nice... like a toffee 🍬",
+    "My bank balance is now ৳0.00 😂",
+    "Don't forget to make dua for me after this 🤲",
+    "This amount took me 3 days to calculate 🧮",
+  ];
+
+  const facultyNotes = {
+    BiE: "Bioinformatics student got salami — even AI couldn't predict this amount 🤖",
+    FE: "Food Engineering student! Go engineer some biryani with this 🍛",
+    AET: "AgriTech bro! Use this to buy one seed 🌱",
+    AG: "Agriculture student — this salami is organic and pesticide-free 🌿",
+    DVM: "Future Doctor of Vet! Please don't give this to a goat 🐐",
+    Fisheries: "Fisheries student! This salami swam all the way to you 🐟",
+    AE: "Agricultural Economics student calculating ROI on this ৳2 rn 📊",
+    AH: "Animal Husbandry bro — your cows are proud of you 🐄",
+    FSM: "Food Safety student — this salami is 100% safe to consume 🧪",
+    Other: "Mystery department! I'm curious where you're from 🤔",
+  };
+
+  // 40% chance of faculty-specific note, 60% general
+  let note;
+  if ((hash & 0xF) < 6 && facultyNotes[faculty]) {
+    note = facultyNotes[faculty];
+  } else {
+    note = generalNotes[Math.abs(hash >> 4) % generalNotes.length];
+  }
+  document.getElementById('res-note').textContent = note;
+
+  document.getElementById('res-pills').innerHTML = `
+    <div class="pill">ID: <span>${sid}</span></div>
+    <div class="pill">Level <span>${level}</span> · Sem <span>${semester}</span></div>
+    <div class="pill"><span>${faculty}</span></div>
+  `;
+
+  const result = document.getElementById('result');
+  result.classList.remove('show');
+  void result.offsetWidth;
+  result.classList.add('show');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  if (amount >= 1.75) launchConfetti();
+}
+
+function shakeCard() {
+  const card = document.querySelector('.card');
+  card.style.animation = 'shake 0.4s ease';
+  setTimeout(() => card.style.animation = '', 400);
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  const colors = ['#D4A017','#F5C842','#0D6B42','#C0392B','#fff','#8e44ad'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const color = colors[i % colors.length];
+    piece.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: -10px;
+      background: ${color};
+      border-radius: ${Math.random()>0.5?'50%':'2px'};
+      width: ${6+Math.random()*8}px;
+      height: ${6+Math.random()*8}px;
+      animation-delay: ${Math.random()*1.5}s;
+      animation-duration: ${2+Math.random()*2}s;
+    `;
+    container.appendChild(piece);
+  }
+}
+</script>
+
+<style>
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-10px)}
+  40%{transform:translateX(10px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+</style>
+</body>
+</html>
